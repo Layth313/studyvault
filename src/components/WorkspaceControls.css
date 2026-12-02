@@ -1,0 +1,173 @@
+/* Workspace toolbars */
+
+.workspace .workspace-toolbar,
+.workspace .notes-list-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  margin-bottom: 20px;
+}
+
+.workspace-toolbar h2,
+.notes-list-toolbar h3 {
+  margin: 0;
+}
+
+.notes-list-toolbar {
+  margin-top: 28px;
+}
+
+/* Note editor */
+
+.note-editor legend {
+  font-size: 20px;
+  margin-bottom: 6px;
+}
+
+.panel-description {
+  color: var(--color-muted);
+  font-size: 14px;
+  margin-bottom: 22px;
+}
+
+.note-editor .form-field {
+  margin-bottom: 18px;
+}
+
+.note-editor textarea {
+  min-height: 100px;
+}
+
+.note-editor .character-count {
+  text-align: right;
+  font-size: 12px;
+  color: var(--color-muted);
+  margin-top: 5px;
+  margin-bottom: 0;
+}
+
+.form-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.note-editor .form-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  border-top: 1px solid var(--color-border);
+  padding-top: 18px;
+  margin-top: 22px;
+  margin-bottom: 0;
+}
+
+.form-error {
+  margin-top: 16px;
+  margin-bottom: 0;
+}
+
+/* Search and filter controls */
+
+.filter-panel h3 {
+  margin-bottom: 18px;
+}
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.filter-panel select {
+  min-width: 0;
+}
+
+.workspace .filter-panel .filter-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  margin-top: 20px;
+  margin-bottom: 0;
+}
+
+.filter-footer p {
+  font-size: 13px;
+  color: var(--color-muted);
+  margin: 0;
+}
+
+/* Bulk operations */
+
+.bulk-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bulk-controls button {
+  font-size: 13px;
+}
+
+.form-actions button,
+.bulk-controls button,
+.workspace-toolbar button,
+.filter-footer button {
+  margin: 0;
+}
+
+/* Error recovery guidance */
+
+.recovery-hint {
+  color: var(--color-muted);
+  font-size: 13px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+}
+
+/* Responsive form controls */
+
+@media (max-width: 760px) {
+  .filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .form-options,
+  .filter-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-actions button {
+    flex: 1;
+  }
+
+  .workspace-toolbar,
+  .notes-list-toolbar {
+    align-items: flex-start;
+  }
+
+  .bulk-controls {
+    width: 100%;
+  }
+
+  .bulk-controls button {
+    flex: 1;
+  }
+}

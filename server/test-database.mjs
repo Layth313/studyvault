@@ -4,28 +4,15 @@ let connection;
 
 try {
   connection = await pool.getConnection();
-
-  console.log("Connected to MariaDB");
-
-  const rows = await connection.query(`
-    SELECT
-      id,
-      title,
-      content,
-      created_at,
-      updated_at
-    FROM notes
-  `);
-
-  console.log("Database notes:");
-  console.log(rows);
+  await connection.query("SELECT 1 AS connected");
+  await connection.query("SELECT id, title, content, category, priority, completed, created_at, updated_at FROM notes LIMIT 0");
+  console.log("Database connection and notes schema verified.");
 } catch (error) {
-  console.error("Database test failed:");
-  console.error(error.message);
+  console.error("Database check failed:", error.message);
+  process.exitCode = 1;
 } finally {
   if (connection) {
     connection.release();
   }
-
   await pool.end();
 }

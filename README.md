@@ -1,157 +1,131 @@
-
 # StudyVault
 
-StudyVault is a note management application built with React, JavaScript, Node.js, Express, and MariaDB. It is designed to help users organize study material, manage priorities, and track their progress.
+StudyVault is a full-stack personal study workspace for organizing notes, managing priorities, and tracking learning progress. It combines a responsive React interface with an Express REST API and persistent MariaDB storage.
 
-The application currently features a React frontend with browser-based persistence and a separate Express API with MariaDB-backed read endpoints. Full-stack integration is in progress.
+**Project status:** Working local-development application under active development. Authentication, hosted deployment, and automated browser tests are planned, not implemented.
 
 ## Screenshots
 
-### Application Overview
+The following screenshots show the workspace with sample study notes.
 
-![StudyVault Overview](docs/screenshots/studyvault-overview.png)
+![StudyVault dashboard, editor and filters](docs/screenshots/studyvault-overview.png)
 
-### Note Management
-
-![StudyVault Note Management](docs/screenshots/studyvault-notes.png)
+![StudyVault note cards and completion status](docs/screenshots/studyvault-notes.png)
 
 ## Features
 
-### Frontend
+- Create, retrieve, edit, and delete notes with persistent database storage.
+- Organize notes by category, priority, and completion status.
+- Search titles and contents, combine filters, and sort by creation date or title.
+- Track total, active, and completed notes with a completion-rate dashboard.
+- Confirm individual and bulk deletions; clear completed notes or all loaded notes.
+- Validate required fields, character limits, and note metadata on the client and server.
+- Display creation and update timestamps, loading and error states, and manual refresh/retry controls.
+- Responsive layouts with reusable React components, visible keyboard focus, form labels, and a skip link.
 
-- Create, edit, and delete notes.
-- Organize notes by category and priority.
-- Mark notes as completed or active.
-- Search notes by title or content.
-- Filter notes by category, priority, and completion status.
-- Sort notes by creation date or title.
-- Track note counts, high-priority notes, and completion rates.
-- Validate required fields and character limits.
-- Display creation and modification timestamps.
-- Persist notes across browser sessions using localStorage.
-- Clear completed notes or reset all notes.
+## Tech stack
 
-### Backend
-
-- Express API with JSON responses.
-- MariaDB connection pooling.
-- Database-backed note retrieval.
-- Parameterized SQL queries for individual note lookup.
-- Request parameter validation.
-- HTTP error handling for invalid requests, missing records, and database failures.
-- Environment-based database configuration.
-
-## Tech Stack
-
-| Category | Technologies |
+| Layer | Technologies |
 | --- | --- |
-| Frontend | React, JavaScript, HTML, CSS, Vite |
+| Frontend | React, JavaScript, JSX, CSS, Vite |
 | Backend | Node.js, Express |
 | Database | MariaDB, SQL |
-| Development Tools | Git, GitHub, ESLint |
+| Testing | Node.js test runner, strict assertions, mocked fetch, API integration scripts |
+| Development | Git, GitHub, ESLint, npm |
 
-## Application Architecture
+## Architecture
 
 ```text
-Current frontend:
-
-React Components
-       |
-React State Management
-       |
-Browser localStorage
-
-Current backend:
-
-HTTP Requests
-       |
-Express API
-       |
-MariaDB Connection Pool
-       |
-MariaDB Database
+React workspace and presentation components
+          |
+          | HTTP / JSON (frontend API functions)
+          v
+Express REST API (validation and route handlers)
+          |
+          | Parameterized SQL via MariaDB connection pool
+          v
+MariaDB (persistent notes)
 ```
 
-The frontend and backend currently operate independently. Connecting the React interface to the database-backed API is part of ongoing development.
+React owns the interface state. The API client centralizes request handling and validates response shapes. Express validates input and executes parameterized queries using a connection pool. MariaDB is the authoritative source of saved notes. The Vite development server proxies `/api` requests to the local backend.
 
-## API Endpoints
+Search, sorting, filtering, and dashboard statistics are calculated from the loaded notes on the client. Bulk deletion sends sequential DELETE requests and reports partial failures; it is not an atomic database transaction.
 
-| Method | Endpoint | Description |
+## API endpoints
+
+| Method | Endpoint | Purpose |
 | --- | --- | --- |
 | GET | `/` | API status message |
-| GET | `/api/notes` | Retrieve all database notes |
-| GET | `/api/notes/:id` | Retrieve a note by ID |
+| GET | `/api/notes` | List notes |
+| GET | `/api/notes/:id` | Retrieve a note |
+| POST | `/api/notes` | Create a note |
+| PUT | `/api/notes/:id` | Replace editable note fields |
+| DELETE | `/api/notes/:id` | Delete a note |
 
-The API includes response handling for successful requests, invalid note IDs, missing records, and database errors.
+Example creation request body:
 
-Database-backed create, update, and delete operations are planned for future development.
+```json
+{
+  "title": "JavaScript arrays",
+  "content": "Practice map, filter, find and every.",
+  "category": "Coding",
+  "priority": "High",
+  "completed": false
+}
+```
 
-## Project Structure
+The API returns JSON note data including IDs and numeric creation/update timestamps. It uses HTTP 201 for successful creation, 200 for other successful operations, 400 for invalid input, 404 for missing notes, and 500 for handled database failures.
+
+## Project structure
 
 ```text
 studyvault/
-├── docs/
-│   └── screenshots/
-├── public/
+├── docs/screenshots/       # Application screenshots
+├── public/studyvault.svg   # Favicon
 ├── src/
-│   ├── components/
-│   │   ├── NoteCard.jsx
-│   │   └── NoteForm.jsx
-│   ├── App.jsx
-│   ├── index.css
+│   ├── api/notes.js        # HTTP client and response validation
+│   ├── components/         # Workspace, dashboard, editor, filters, note cards
+│   ├── App.jsx             # Application shell
+│   ├── index.css           # Global styling and layout
+│   ├── Responsive.css      # Responsive and accessibility rules
 │   └── main.jsx
 ├── server/
-│   ├── database.mjs
-│   ├── server.mjs
-│   ├── schema.sql
-│   ├── test-database.mjs
-│   ├── .env.example
-│   ├── package.json
-│   └── package-lock.json
-├── .gitignore
+│   ├── server.mjs          # REST API routes
+│   ├── database.mjs        # MariaDB connection pool
+│   ├── schema.sql          # Fresh database schema
+│   ├── migrations/         # Schema upgrades for existing installations
+│   ├── test-*.mjs          # Database and API integration checks
+│   └── .env.example       # Configuration template
+├── tests/notes-api.test.mjs # Isolated API-client tests
 ├── package.json
 ├── package-lock.json
-└── README.md
+└── vite.config.js
 ```
 
-## Getting Started
+## Getting started
 
 ### Prerequisites
 
-- Node.js 22.13+ within the Node.js 22 release line, or Node.js 24+
+- Node.js 22.13+ on the 22.x release line, or Node.js 24+ (an active LTS release is recommended)
 - npm
-- MariaDB for backend database functionality
+- Local MariaDB server and a database administration tool or SQL client
 
-### Clone the Repository
+### 1. Install dependencies
 
 ```bash
 git clone https://github.com/Layth313/studyvault.git
 cd studyvault
-```
-
-### Frontend Setup
-
-From the project root, install the dependencies and start Vite:
-
-```bash
 npm ci
-npm run dev
+npm --prefix server ci
 ```
 
-Open the local address displayed in the terminal, typically:
+### 2. Configure the database
 
-http://localhost:5173
+Start MariaDB. Execute `server/schema.sql` with a database administrator account to create the database and notes table. For an older existing StudyVault schema, back up your database and apply `server/migrations/001_add_note_metadata.sql` if needed.
 
-The frontend can run independently without the backend or database.
+Create a dedicated local database user with SELECT, INSERT, UPDATE, and DELETE privileges on `studyvault.*`. Do not use a passwordless administrator account for the application.
 
-### Database Setup
-
-1. Start a local MariaDB server.
-2. Execute `server/schema.sql` using your database administration tool.
-3. Copy `server/.env.example` to `server/.env`.
-4. Configure the environment variables for your local database connection.
-
-The environment configuration includes:
+Copy `server/.env.example` to `server/.env` (PowerShell: `Copy-Item server/.env.example server/.env`; Bash: `cp server/.env.example server/.env`). Fill in your own local settings:
 
 ```env
 DB_HOST=127.0.0.1
@@ -162,62 +136,65 @@ DB_NAME=studyvault
 DB_CONNECTION_LIMIT=5
 ```
 
-Use a database account with appropriate permissions. The private `.env` file is excluded from version control.
+Never commit the populated `.env` file.
 
-### Backend Setup
+### 3. Start the backend
 
-Open a separate terminal:
+From the project root, in a separate terminal:
 
 ```bash
-cd server
-npm ci
-node server.mjs
+npm --prefix server start
 ```
 
-The Express server uses port 3000.
+The API is available at `http://127.0.0.1:3000`.
 
-http://localhost:3000
+### 4. Start the frontend
 
-The current backend is intended for local development, not public deployment.
-
-## Validation and Testing
-
-Run the frontend lint checks:
+From the project root, in another terminal:
 
 ```bash
+npm run dev
+```
+
+Open the local URL printed by Vite (normally `http://127.0.0.1:5173`). Keep the backend and database running. On Windows PowerShell, use `npm.cmd` instead of `npm` if script execution is restricted.
+
+## Testing and validation
+
+Run from the project root:
+
+```bash
+npm test
 npm run lint
-```
-
-Generate a production build:
-
-```bash
 npm run build
 ```
 
-Test database connectivity from the project root:
+The isolated tests use Node's built-in test runner and mocked HTTP responses, so Express and MariaDB are not required. They cover valid and empty responses, invalid data, network failures, HTTP errors, creation request formatting, and mismatched response IDs.
+
+With the local backend and a disposable development database running:
 
 ```bash
 node server/test-database.mjs
+npm run test:integration
 ```
 
-Frontend lint and build checks have passed locally. Database read endpoints are implemented, with current database connectivity verification pending.
+Integration scripts exercise creation, validation, retrieval, updates, deletion, and missing-record handling. They create temporary records and attempt cleanup. Use a development database rather than important personal data, and inspect any remaining test records if a run fails.
 
-## Development Roadmap
+The production frontend build verifies compilation; it is not a hosted deployment or a complete full-stack production configuration.
 
-- [x] React note management interface
-- [x] Note creation, editing, and deletion
-- [x] Search, filtering, and sorting
-- [x] Categories, priorities, and completion tracking
-- [x] Browser-based persistence
-- [x] Express API foundation
-- [x] MariaDB schema and connection pool implementation
-- [x] Database read endpoint implementation
-- [ ] Database-backed create, update, and delete operations
-- [ ] Frontend and backend integration
-- [ ] Expanded database schema for note metadata
-- [ ] Automated API and end-to-end testing
-- [ ] User interface improvements
+## Security and limitations
 
-## Project Status
+This project is intended for local development. The frontend and API bind to loopback addresses. Database configuration is stored outside tracked source files, and SQL queries use placeholders for user-supplied values.
 
-StudyVault is an ongoing software development project focused on building a complete full-stack application and developing practical experience with frontend development, backend APIs, relational databases, validation, debugging, and software testing.
+The application currently has no authentication or per-user authorization. Do not expose it to the public internet or use it for sensitive data. Production hardening, request timeouts, concurrent-edit handling, and deployment configuration remain future work. Basic accessibility features are implemented, but a formal accessibility audit has not been completed.
+
+## Development roadmap
+
+- [x] Integrated frontend, REST API, and relational database
+- [x] Database-backed CRUD and note metadata
+- [x] Search, sorting, filtering, and progress dashboard
+- [x] API validation, loading states, and recovery controls
+- [x] Mocked API tests and integration test scripts
+- [x] Responsive interface and reusable components
+- [ ] Automated browser testing with Playwright
+- [ ] Authentication and authorization
+- [ ] Production configuration and deployment

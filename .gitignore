@@ -1,27 +1,39 @@
-
-# Dependencies
-node_modules/
-
-# Build output
-dist/
+# Dependencies and generated output
+node_modules
+dist
 dist-ssr/
+coverage/
+playwright-report/
+test-results/
+playwright/.cache/
+playwright/.auth/
 
-# Environment variables and credentials
+# Private configuration and credentials
 .env
 .env.*
 !.env.example
+*.local
+*.pem
+*.key
+*.pfx
+*.p12
 
-# Logs
+# Local database exports and archives (keep schema and migrations)
+*.dump
+*.bak
+*.sqlite
+*.sqlite3
+*.db
+*.sql
+!server/schema.sql
+!server/migrations/*.sql
+*.zip
+*.7z
+*.tar.gz
+
+# Logs and editor/OS files
 logs/
 *.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
-
-# Local editor and operating system files
-*.local
 .vscode/*
 !.vscode/extensions.json
 .idea/
@@ -33,11 +45,6 @@ Thumbs.db
 *.sln
 *.sw?
 
-# Older API test files from earlier lessons
-# These target routes not implemented in the current backend
-server/test-delete.mjs
-server/test-request.mjs
-server/test-update.mjs
-
-# Temporary database diagnostics
+# Local troubleshooting scripts
 server/diagnose-db.mjs
+server/test-request.mjs

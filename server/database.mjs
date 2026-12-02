@@ -1,4 +1,3 @@
-
 import mariadb from "mariadb";
 import { loadEnvFile } from "node:process";
 
